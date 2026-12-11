@@ -5,6 +5,10 @@ A one-screen iPhone web app that converts Nepali rupees (NPR) to Bangladeshi tak
 - Fetches the latest mid-market rate when online (open.er-api.com, with currency-api as backup).
 - Works offline: the app itself is stored on the phone, and the last rate is saved with its date.
 - Lakh and crore number grouping, copy button, remembers your last amount and direction.
+- **Transactions:** tap *Add transaction* to turn a conversion into a record. Change the amount you actually
+  received (the app shows how far your rate was from mid-market), add a note and the date. History is grouped
+  by day; tap an entry to edit or delete it. *Export* saves the history as a CSV file.
+  Transactions are stored only on the phone (in the browser's local storage) and never sent anywhere.
 
 ## Install on iPhone
 

@@ -31,6 +31,7 @@
   --muted:light-dark(#6E6E79,#9A9AA6);
   --line:light-dark(rgba(14,14,19,.07),rgba(255,255,255,.07));
   --result:light-dark(#141419,#1C1C21);
+  --fill:light-dark(rgba(14,14,19,.06),rgba(255,255,255,.08));
   --accent:#F26A2E;
   --font:Geist,-apple-system,"SF Pro Text",system-ui,"Kohinoor Bangla","Noto Sans Bengali",sans-serif;
 }
@@ -103,16 +104,87 @@ main{max-width:520px;margin:-2px auto 0;display:flex;flex-direction:column;gap:1
 .stack.swapping .card-h,.stack.swapping .num-row{animation:rise .32s ease}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}}
 
-.copy{height:56px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);
-  font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:9px;transition:transform .12s}
-.copy:active{transform:scale(.98)}
-.copy svg{width:18px;height:18px}
-.copy:disabled{opacity:.3}
+.actions{display:flex;gap:10px}
+.cta{flex:1;height:56px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);padding:0 20px;
+  font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:9px;transition:transform .12s,opacity .2s}
+.round{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  display:grid;place-items:center;flex:none;transition:transform .12s,opacity .2s}
+.cta svg,.round svg{width:19px;height:19px;flex:none}
+.cta:active,.round:active{transform:scale(.97)}
+.cta:disabled,.round:disabled{opacity:.3}
 .note{font-size:13px;line-height:1.5;color:var(--muted);margin:2px 8px 0;text-align:center;text-wrap:balance}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,12px);
   background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;
   opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* Transactions */
+.tx{margin-top:22px}
+.sec-h{display:flex;align-items:baseline;gap:8px;padding:0 6px 4px}
+.sec-h h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.025em}
+.count{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.link{margin-left:auto;border:0;background:none;padding:6px 2px;color:var(--accent);font-weight:600;font-size:15px}
+.link[hidden]{display:none}
+.day{font-size:13px;font-weight:600;color:var(--muted);padding:16px 8px 8px}
+.group{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.tx-row{display:flex;align-items:center;gap:13px;width:100%;border:0;background:none;text-align:left;padding:13px 16px;min-height:66px;position:relative}
+.tx-row+.tx-row::before{content:"";position:absolute;top:0;left:69px;right:0;border-top:1px solid var(--line)}
+.tx-row:active{background:var(--fill)}
+.pair{position:relative;width:40px;height:28px;flex:none}
+.pair svg{position:absolute;top:1px;width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 2px var(--card)}
+.pair svg:first-child{left:0}.pair svg:last-child{left:14px}
+.tx-main{flex:1;display:grid;gap:2px}
+.tx-amt{display:flex;flex-wrap:wrap;column-gap:6px;font-size:16px;font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.tx-amt span{white-space:nowrap}
+.tx-amt .arrow{color:var(--muted);font-weight:400}
+.tx-sub{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-time{font-size:13px;color:var(--muted);flex:none;align-self:flex-start;padding-top:2px;font-variant-numeric:tabular-nums}
+.empty{margin-top:10px;padding:26px 24px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5;
+  border:1.5px dashed light-dark(rgba(14,14,19,.12),rgba(255,255,255,.12));border-radius:22px;text-wrap:balance}
+.empty svg{display:block;width:28px;height:28px;margin:0 auto 10px;color:var(--accent)}
+.empty b{display:block;color:var(--ink);font-weight:600;font-size:15px;margin-bottom:2px}
+
+/* Record sheet */
+html:has(.sheet[open]){overflow:hidden}
+.sheet{inset:0;margin:auto auto 0;width:100%;max-width:520px;max-height:calc(100dvh - env(safe-area-inset-top) - 16px);
+  border:0;padding:0;border-radius:28px 28px 0 0;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;
+  box-shadow:0 -12px 40px rgba(0,0,0,.2)}
+.sheet[open]{animation:sheetUp .38s cubic-bezier(.2,.8,.2,1)}
+.sheet::backdrop{background:rgba(9,9,11,.45)}
+.sheet[open]::backdrop{animation:fade .25s ease}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes fade{from{opacity:0}}
+.sheet form{display:grid;gap:14px;margin:0;
+  padding:8px max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 18px) max(16px,env(safe-area-inset-left))}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--muted);opacity:.35;margin:0 auto}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
+.sheet-h h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.025em}
+.x{width:34px;height:34px;border-radius:50%;border:0;background:var(--fill);color:var(--muted);display:grid;place-items:center;flex:none}
+.x svg{width:15px;height:15px}
+.fgroup{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.field{display:block;padding:12px 16px 14px;position:relative}
+.field+.field::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--line)}
+.flabel{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--muted);transition:color .15s}
+.flabel .flag{width:18px;height:18px}
+.field:focus-within .flabel{color:var(--accent)}
+.frow{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+.frow .pre{font-size:18px}
+.amt-in{flex:1;width:100%;border:0;background:none;color:var(--ink);padding:0;outline:none;border-radius:0;
+  font:400 30px/1.25 var(--font);letter-spacing:-.03em;font-variant-numeric:tabular-nums;caret-color:var(--accent)}
+.txt-in{display:block;width:100%;border:0;background:none;color:var(--ink);padding:0;margin-top:5px;outline:none;border-radius:0;
+  font:400 17px/1.4 var(--font);min-height:24px;-webkit-appearance:none;appearance:none;caret-color:var(--accent)}
+.amt-in::placeholder,.txt-in::placeholder{color:var(--muted);opacity:.55}
+.txt-in::-webkit-date-and-time-value{text-align:left;margin:0}
+.rateline{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);
+  padding:0 6px;min-height:28px;margin:-4px 0;font-variant-numeric:tabular-nums}
+.rateline b{font-weight:600;color:var(--ink)}
+.rateline .nw{white-space:nowrap}
+.reset{border:0;background:none;color:var(--accent);font-weight:600;font-size:13px;padding:4px 0;flex:none}
+.reset[hidden]{display:none}
+.sheet-actions{display:flex;gap:10px;margin-top:2px}
+.danger{height:56px;border-radius:999px;border:0;background:var(--fill);color:#E5484D;font-weight:600;font-size:16px;padding:0 22px;flex:none;
+  transition:background .2s,color .2s}
+.danger.armed{background:#E5484D;color:#fff}
+.danger[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-height:700px){.rate{margin-top:14px}.ridge{height:58px}.status{margin-top:12px}}
 </style>
@@ -182,18 +254,66 @@ main{max-width:520px;margin:-2px auto 0;display:flex;flex-direction:column;gap:1
     </section>
   </div>
 
-  <button class="copy" id="copy" type="button" disabled>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M5 15V6a3 3 0 0 1 3-3h7"/></svg>
-    <span id="copyText">Copy amount</span>
-  </button>
+  <div class="actions">
+    <button class="round" id="copy" type="button" aria-label="Copy amount" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M5 15V6a3 3 0 0 1 3-3h7"/></svg>
+    </button>
+    <button class="cta" id="record" type="button" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Add transaction
+    </button>
+  </div>
   <p class="note">Mid-market rate, refreshed daily. Banks and money changers usually pay a few percent less.</p>
+
+  <section class="tx" aria-labelledby="txTitle">
+    <div class="sec-h">
+      <h2 id="txTitle">Transactions</h2><span class="count" id="txCount"></span>
+      <button class="link" id="export" type="button" hidden>Export</button>
+    </div>
+    <div id="txList"></div>
+  </section>
 </main>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
+  <form id="txForm" novalidate>
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-h">
+      <h2 id="sheetTitle">Record transaction</h2>
+      <button class="x" id="sheetClose" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="fgroup">
+      <label class="field">
+        <span class="flabel"><svg class="flag" aria-hidden="true"><use id="fGiveFlag" href="#np"/></svg>You gave <span id="fGiveCode">NPR</span></span>
+        <span class="frow"><span class="pre" id="fGiveSym" aria-hidden="true">Rs</span>
+          <input class="amt-in" id="fGive" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></span>
+      </label>
+      <label class="field">
+        <span class="flabel"><svg class="flag" aria-hidden="true"><use id="fGetFlag" href="#bd"/></svg>You received <span id="fGetCode">BDT</span></span>
+        <span class="frow"><span class="pre" id="fGetSym" aria-hidden="true">৳</span>
+          <input class="amt-in" id="fGet" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></span>
+      </label>
+    </div>
+    <div class="rateline"><span id="fRate"></span><button class="reset" id="fReset" type="button" hidden>Reset</button></div>
+    <div class="fgroup">
+      <label class="field"><span class="flabel">Note</span>
+        <input class="txt-in" id="fNote" type="text" maxlength="120" autocomplete="off" placeholder="Optional, e.g. money changer in Thamel"></label>
+      <label class="field"><span class="flabel">Date and time</span>
+        <input class="txt-in" id="fWhen" type="datetime-local"></label>
+    </div>
+    <div class="sheet-actions">
+      <button class="danger" id="fDelete" type="button" hidden>Delete</button>
+      <button class="cta" id="fSave" type="submit">Save transaction</button>
+    </div>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 {
 const $ = (id) => document.getElementById(id);
-const KEY_RATE = 'rt.rate', KEY_AMT = 'rt.amount', KEY_DIR = 'rt.dir';
+const KEY_RATE = 'rt.rate', KEY_AMT = 'rt.amount', KEY_DIR = 'rt.dir', KEY_TX = 'rt.tx';
 const STALE_MS = 3 * 864e5, RECHECK_MS = 30 * 6e4;
 
 // Used only when the app has never been online. Mid-market rate on 11 Dec 2026.
@@ -210,7 +330,7 @@ const SOURCES = [
 
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
 };
 
 const validRate = (r) => r && typeof r.rate === 'number' && r.rate > 0.3 && r.rate < 3 && r.at > 0;
@@ -259,8 +379,8 @@ function fit(el, row) {
 }
 const fitAll = () => { fit($('amt')); fit($('out'), $('outRow')); };
 
-function showInput(caretFromEnd) {
-  const el = $('amt');
+// Keep a number field grouped in lakh style (1,23,456.78) while the person types.
+function groupField(el, caretFromEnd) {
   const p = parse(el.value);
   const grouped = p.int ? Number(p.int).toLocaleString('en-IN') : (p.dec !== undefined ? '0' : '');
   const shown = grouped + (p.dec !== undefined ? '.' + p.dec : '');
@@ -271,9 +391,29 @@ function showInput(caretFromEnd) {
       el.setSelectionRange(pos, pos);
     }
   }
+  return p;
+}
+
+// Input handler for any amount field: a comma typed on a comma-decimal keypad becomes ".".
+function onAmountInput(el, e) {
+  if (e.data === ',' && !el.value.includes('.')) {
+    const at = (el.selectionEnd ?? el.value.length) - 1;
+    if (el.value[at] === ',') { el.value = el.value.slice(0, at) + '.' + el.value.slice(at + 1); el.setSelectionRange(at + 1, at + 1); }
+  }
+  return groupField(el, el.value.length - (el.selectionEnd ?? el.value.length));
+}
+
+function setAmountField(el, n) {
+  el.value = n == null ? '' : String(Math.round(n * 100) / 100);
+  groupField(el);
+}
+
+function showInput(caretFromEnd) {
+  const el = $('amt');
+  const g = groupField(el, caretFromEnd);
   fit(el);
-  store.set(KEY_AMT, p.text);
-  return p.text === '' ? null : Number(p.text);
+  store.set(KEY_AMT, g.text);
+  return g.text === '' ? null : Number(g.text);
 }
 
 function render(animate) {
@@ -289,16 +429,20 @@ function render(animate) {
   $('words').textContent = lakh(out, reverse ? 'rupees' : 'taka');
   $('copy').disabled = amount == null;
   $('copy').dataset.value = amount == null ? '' : out.toFixed(2);
-  $('copyText').textContent = amount == null ? 'Copy amount' : 'Copy ' + text;
+  $('copy').setAttribute('aria-label', amount == null ? 'Copy amount' : 'Copy ' + text);
+  $('record').disabled = !(amount > 0);
   $('rnum').textContent = fmt(r, 4);
   $('runit').textContent = reverse ? 'rupees for 1 taka' : 'taka for 1 rupee';
   $('rsub').textContent = reverse ? `1 rupee = ${fmt(rate.rate, 4)} taka` : `1 taka = ${fmt(1 / rate.rate, 4)} rupees`;
 }
 
+const CUR = {
+  NPR: { name: 'Nepali rupee', code: 'NPR', sym: 'Rs', flag: '#np' },
+  BDT: { name: 'Bangladeshi taka', code: 'BDT', sym: '৳', flag: '#bd' },
+};
+
 function renderDirection() {
-  const np = { name: 'Nepali rupee', code: 'NPR', sym: 'Rs', flag: '#np' };
-  const bd = { name: 'Bangladeshi taka', code: 'BDT', sym: '৳', flag: '#bd' };
-  const [from, to] = reverse ? [bd, np] : [np, bd];
+  const [from, to] = reverse ? [CUR.BDT, CUR.NPR] : [CUR.NPR, CUR.BDT];
   $('fromName').textContent = from.name; $('fromCode').textContent = from.code;
   $('fromSym').textContent = from.sym; $('fromFlag').setAttribute('href', from.flag);
   $('toName').textContent = to.name; $('toCode').textContent = to.code;
@@ -391,12 +535,8 @@ const amt = $('amt');
 const saved = store.get(KEY_AMT);
 amt.value = typeof saved === 'string' ? saved : '1000';
 amt.addEventListener('input', (e) => {
-  if (e.data === ',' && !amt.value.includes('.')) {
-    const at = (amt.selectionEnd ?? amt.value.length) - 1;
-    if (amt.value[at] === ',') { amt.value = amt.value.slice(0, at) + '.' + amt.value.slice(at + 1); amt.setSelectionRange(at + 1, at + 1); }
-  }
-  const fromEnd = amt.value.length - (amt.selectionEnd ?? amt.value.length);
-  showInput(fromEnd);
+  onAmountInput(amt, e);
+  fit(amt);
   render(false);
 });
 amt.addEventListener('keydown', (e) => { if (e.key === 'Enter') amt.blur(); });
@@ -420,8 +560,229 @@ document.addEventListener('visibilitychange', () => {
 const recheck = setInterval(() => { if (document.visibilityState === 'visible') update(); }, RECHECK_MS);
 const tick = setInterval(() => { if (shownState === 'ok') showLive(); }, 6e4);
 
+// ---------- Transactions: saved only on this phone ----------
+const round2 = (n) => Math.round(n * 100) / 100;
+const validTx = (t) => t && typeof t.id === 'string' && CUR[t.from] && CUR[t.to] && t.from !== t.to &&
+  [t.give, t.get, t.mid, t.at].every((n) => typeof n === 'number' && isFinite(n) && n > 0);
+let txs = (Array.isArray(store.get(KEY_TX)) ? store.get(KEY_TX) : []).filter(validTx).sort((a, b) => b.at - a.at);
+
+const timeFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+const dayKey = (t) => { const d = new Date(t); return d.getFullYear() * 1e4 + d.getMonth() * 100 + d.getDate(); };
+function dayLabel(t) {
+  const today = new Date();
+  const yest = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+  if (dayKey(t) === dayKey(today)) return 'Today';
+  if (dayKey(t) === dayKey(yest)) return 'Yesterday';
+  const opts = { weekday: 'short', day: 'numeric', month: 'short' };
+  if (new Date(t).getFullYear() !== today.getFullYear()) opts.year = 'numeric';
+  return new Intl.DateTimeFormat('en-GB', opts).format(t);
+}
+const money = (code, n) => CUR[code].sym + ' ' + fmt(n, Number.isInteger(round2(n)) ? 0 : 2);
+
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) k === 'class' ? (e.className = v) : (e[k] = v);
+  e.append(...kids.filter((k) => k != null));
+  return e;
+}
+function flag(id) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', id);
+  svg.append(use);
+  return svg;
+}
+
+function saveTxs() {
+  const ok = store.set(KEY_TX, txs);
+  if (ok && navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+  return ok;
+}
+
+function renderTx() {
+  const list = $('txList');
+  list.replaceChildren();
+  $('txCount').textContent = txs.length || '';
+  $('export').hidden = !txs.length;
+  if (!txs.length) {
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = '<path d="M4 7h13l-3-3M20 17H7l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+    list.append(el('div', { class: 'empty' }, icon, el('b', {}, 'No transactions yet'),
+      'When you exchange money, tap Add transaction to keep a record here. It stays on this phone.'));
+    return;
+  }
+  let group = null, last = null;
+  for (const t of txs) {
+    const k = dayKey(t.at);
+    if (k !== last) {
+      group = el('div', { class: 'group' });
+      list.append(el('div', { class: 'day' }, dayLabel(t.at)), group);
+      last = k;
+    }
+    const sub = [t.note, `1 ${t.from} = ${fmt(t.get / t.give, 4)} ${t.to}`].filter(Boolean).join(' · ');
+    const row = el('button', { class: 'tx-row', type: 'button' },
+      el('span', { class: 'pair' }, flag(CUR[t.from].flag), flag(CUR[t.to].flag)),
+      el('span', { class: 'tx-main' },
+        el('span', { class: 'tx-amt' }, el('span', {}, money(t.from, t.give)), el('span', { class: 'arrow' }, '→'), el('span', {}, money(t.to, t.get))),
+        el('span', { class: 'tx-sub' }, sub)),
+      el('span', { class: 'tx-time' }, timeFmt.format(t.at)));
+    row.setAttribute('aria-label', `${money(t.from, t.give)} to ${money(t.to, t.get)}, ${dayLabel(t.at)} ${timeFmt.format(t.at)}${t.note ? ', ' + t.note : ''}. Edit`);
+    row.addEventListener('click', () => openSheet(t));
+    group.append(row);
+  }
+}
+
+// The record sheet
+const sheet = $('sheet');
+let draft = null; // { tx (when editing), from, to, mid, getTouched, whenShown }
+const toLocalInput = (t) => { const d = new Date(t); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+const fieldNum = (id) => { const t = parse($(id).value).text; return t === '' ? 0 : Number(t); };
+
+function openSheet(tx) {
+  const amount = parse($('amt').value).text;
+  const from = tx ? tx.from : (reverse ? 'BDT' : 'NPR');
+  const to = from === 'NPR' ? 'BDT' : 'NPR';
+  const mid = tx ? tx.mid : (reverse ? 1 / rate.rate : rate.rate);
+  const give = tx ? tx.give : Number(amount);
+  const get = tx ? tx.get : round2(give * mid);
+  const at = tx ? tx.at : Date.now();
+  draft = { tx, from, to, mid, getTouched: tx ? Math.abs(get - round2(give * mid)) > 0.005 : false, whenShown: toLocalInput(at), at };
+
+  $('sheetTitle').textContent = tx ? 'Edit transaction' : 'Record transaction';
+  $('fSave').textContent = tx ? 'Save changes' : 'Save transaction';
+  $('fDelete').hidden = !tx;
+  disarmDelete();
+  for (const [side, code] of [['Give', from], ['Get', to]]) {
+    $('f' + side + 'Flag').setAttribute('href', CUR[code].flag);
+    $('f' + side + 'Code').textContent = code;
+    $('f' + side + 'Sym').textContent = CUR[code].sym;
+  }
+  setAmountField($('fGive'), give);
+  setAmountField($('fGet'), get);
+  $('fNote').value = tx ? tx.note || '' : '';
+  $('fWhen').value = draft.whenShown;
+  updateSheet();
+  sheet.showModal();
+}
+
+function updateSheet() {
+  const give = fieldNum('fGive'), get = fieldNum('fGet');
+  $('fSave').disabled = !(give > 0 && get > 0);
+  const midText = `1 ${draft.from} = ${fmt(draft.mid, 4)} ${draft.to}`;
+  const r = $('fRate');
+  r.replaceChildren();
+  if (!(give > 0 && get > 0) || !draft.getTouched) {
+    r.append('Mid-market rate · ', el('b', {}, midText));
+  } else {
+    const eff = get / give, diff = (eff / draft.mid - 1) * 100;
+    const gap = Math.abs(diff) < 0.05 ? 'same as mid-market' : `${fmt(Math.abs(diff), 1)}% ${diff < 0 ? 'below' : 'above'} mid-market`;
+    r.append('Your rate ', el('b', {}, `${fmt(eff, 4)}`), ' · ', el('span', { class: 'nw' }, gap));
+  }
+  $('fReset').hidden = !draft.getTouched;
+}
+
+function disarmDelete() {
+  clearTimeout(disarmDelete.h);
+  $('fDelete').classList.remove('armed');
+  $('fDelete').textContent = 'Delete';
+}
+
+$('record').addEventListener('click', () => openSheet(null));
+$('fGive').addEventListener('input', (e) => {
+  onAmountInput($('fGive'), e);
+  if (!draft.getTouched) setAmountField($('fGet'), fieldNum('fGive') ? round2(fieldNum('fGive') * draft.mid) : null);
+  updateSheet();
+});
+$('fGet').addEventListener('input', (e) => {
+  onAmountInput($('fGet'), e);
+  draft.getTouched = true;
+  updateSheet();
+});
+$('fReset').addEventListener('click', () => {
+  draft.getTouched = false;
+  setAmountField($('fGet'), round2(fieldNum('fGive') * draft.mid));
+  updateSheet();
+});
+for (const id of ['fGive', 'fGet', 'fNote']) {
+  $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+}
+$('sheetClose').addEventListener('click', () => sheet.close());
+sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+
+$('txForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const give = round2(fieldNum('fGive')), get = round2(fieldNum('fGet'));
+  if (!(give > 0 && get > 0)) return;
+  const whenVal = $('fWhen').value;
+  let at = draft.at;
+  if (whenVal && whenVal !== draft.whenShown) { const t = new Date(whenVal).getTime(); if (isFinite(t)) at = t; }
+  const tx = {
+    id: draft.tx ? draft.tx.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    at, from: draft.from, to: draft.to, give, get, mid: draft.mid,
+    note: $('fNote').value.trim().slice(0, 120),
+    rateSrc: draft.tx ? draft.tx.rateSrc : rate.src,
+  };
+  const before = txs;
+  txs = [tx, ...txs.filter((t) => t.id !== tx.id)].sort((a, b) => b.at - a.at);
+  if (!saveTxs()) { txs = before; toast('Couldn’t save on this phone'); return; }
+  sheet.close();
+  renderTx();
+  toast(draft.tx ? 'Changes saved' : 'Transaction saved');
+});
+
+$('fDelete').addEventListener('click', () => {
+  const b = $('fDelete');
+  if (!b.classList.contains('armed')) {
+    b.classList.add('armed');
+    b.textContent = 'Tap to confirm';
+    disarmDelete.h = setTimeout(disarmDelete, 3000);
+    return;
+  }
+  const before = txs;
+  txs = txs.filter((t) => t.id !== draft.tx.id);
+  if (!saveTxs()) { txs = before; toast('Couldn’t delete'); return; }
+  sheet.close();
+  renderTx();
+  toast('Transaction deleted');
+});
+
+// Export: a CSV that opens in Numbers, Excel or Google Sheets.
+async function exportCsv() {
+  if (!txs.length) return;
+  const pad = (n) => String(n).padStart(2, '0');
+  const q = (v) => { let s = String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = [['Date', 'Time', 'Gave', 'Gave currency', 'Received', 'Received currency', 'Your rate', 'Mid-market rate', 'Note']];
+  for (const t of txs) {
+    const d = new Date(t.at);
+    rows.push([`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+      t.give.toFixed(2), t.from, t.get.toFixed(2), t.to, (t.get / t.give).toFixed(6), t.mid.toFixed(6), t.note || '']);
+  }
+  const today = new Date();
+  const name = `rupee-taka-transactions-${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}.csv`;
+  const file = new File(['﻿' + rows.map((r) => r.map(q).join(',')).join('\r\n')], name, { type: 'text/csv' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = el('a', { href: URL.createObjectURL(file), download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+$('export').addEventListener('click', exportCsv);
+// "Today" and "Yesterday" go out of date past midnight: redraw when the app comes back.
+let shownDay = dayKey(Date.now());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && dayKey(Date.now()) !== shownDay) { shownDay = dayKey(Date.now()); renderTx(); }
+});
+window.addEventListener('storage', (e) => {
+  if (e.key === KEY_TX) { txs = (Array.isArray(store.get(KEY_TX)) ? store.get(KEY_TX) : []).filter(validTx).sort((a, b) => b.at - a.at); renderTx(); }
+});
+
 renderDirection();
 render(false);
+renderTx();
 update();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
