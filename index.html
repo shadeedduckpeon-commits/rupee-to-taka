@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rupee to Taka</title>
+<meta name="description" content="Convert Nepali rupees to Bangladeshi taka at the latest exchange rate. Works offline.">
+<meta name="theme-color" content="#9E1B4C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rupee→Taka">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/*
+  VOICE   calm, precise, quietly premium; a money tool you trust at a glance
+  IDEA    Himalayan dawn: a rose-to-gold sky with ridges that melt into the page
+  PICTURE the sky holding today's rate, then two cards: what you type, what you get
+  COLOUR  neutral grey-white ground, near-black result card with a warm glow, dawn gradient only in the sky
+  TYPE    Geist: 300 for big numerals, 500/600 for labels
+*/
+@font-face{font-family:Geist;font-weight:300 600;font-display:swap;src:url(fonts/geist.woff2) format("woff2")}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#F2F2F5,#09090B);
+  --card:light-dark(#FFFFFF,#151518);
+  --ink:light-dark(#0E0E13,#F3F3F6);
+  --muted:light-dark(#6E6E79,#9A9AA6);
+  --line:light-dark(rgba(14,14,19,.07),rgba(255,255,255,.07));
+  --result:light-dark(#141419,#1C1C21);
+  --accent:#F26A2E;
+  --font:Geist,-apple-system,"SF Pro Text",system-ui,"Kohinoor Bangla","Noto Sans Bengali",sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font);
+  overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* Sky */
+.hero{position:relative;color:#fff;
+  background:radial-gradient(70% 55% at 50% 100%,rgba(255,220,160,.6),transparent 70%),
+    linear-gradient(180deg,#9E1B4C 0%,#C42F42 32%,#E9552F 64%,#F8973A 100%)}
+.hero-in{max-width:520px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 14px) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.title{font-weight:600;font-size:17px;letter-spacing:-.01em}
+.glass{background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.iconbtn{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;flex:none}
+.iconbtn svg{width:19px;height:19px}
+.iconbtn:disabled{opacity:.6}
+.hero[data-s=checking] .iconbtn svg{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:13px;line-height:1.35;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 10px;border-radius:999px;font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 3px rgba(74,222,128,.28)}
+.hero[data-s=checking] .dot{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25);animation:pulse .8s ease-in-out infinite alternate}
+.hero[data-s=offline] .dot,.hero[data-s=stale] .dot{background:#FCD34D;box-shadow:0 0 0 3px rgba(252,211,77,.3)}
+.hero[data-s=error] .dot{background:#FFB4A8;box-shadow:0 0 0 3px rgba(255,180,168,.3)}
+@keyframes pulse{to{opacity:.3}}
+#statusDetail{opacity:.85}
+.rate{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:22px}
+.rnum{font-weight:300;font-size:clamp(46px,14vw,64px);line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.runit{font-size:15px;font-weight:500;opacity:.9}
+.rsub{font-size:13px;opacity:.75;margin-top:8px;font-variant-numeric:tabular-nums}
+.ridge{display:block;width:100%;height:78px;margin-top:6px}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--bg)}
+
+/* Converter */
+main{max-width:520px;margin:-2px auto 0;display:flex;flex-direction:column;gap:14px;
+  padding:0 max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 24px) max(16px,env(safe-area-inset-left))}
+.stack{position:relative;display:grid;gap:8px}
+.card{border-radius:26px;padding:16px 18px 18px;background:var(--card);border:1px solid var(--line);
+  transition:border-color .2s,box-shadow .2s}
+.card-h{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500}
+.flag{width:26px;height:26px;flex:none}
+.ccode{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.num-row{display:flex;align-items:baseline;gap:8px;margin-top:12px;white-space:nowrap}
+.from .num-row{padding-right:44px}
+.pre{font-size:22px;font-weight:400;color:var(--muted);flex:none;letter-spacing:0}
+.big{font:300 clamp(42px,12.5vw,58px)/1.1 var(--font);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#amt{flex:1;width:100%;border:0;background:transparent;color:var(--ink);padding:0;margin:0;caret-color:var(--accent);border-radius:0}
+#amt::placeholder{color:var(--muted);opacity:.5}
+#amt:focus{outline:none}
+.from:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(242,106,46,.16)}
+.to{color:#fff;border-color:transparent;
+  background:radial-gradient(90% 130% at 100% 0%,rgba(242,106,46,.42),transparent 58%),
+    radial-gradient(60% 80% at 0% 100%,rgba(158,27,76,.28),transparent 60%),var(--result)}
+.to .ccode,.to .pre{color:rgba(255,255,255,.58)}
+#out{font-weight:400;flex:1}
+#out.flash{animation:rise .3s ease}
+#words{font-size:14px;color:rgba(255,255,255,.62);min-height:1.45em;margin-top:6px}
+.swap{position:absolute;right:20px;top:50%;transform:translateY(-50%);z-index:2;width:50px;height:50px;border-radius:50%;
+  border:5px solid var(--bg);background:var(--card);color:var(--ink);display:grid;place-items:center;
+  box-shadow:0 8px 20px rgba(14,14,19,.14)}
+.swap svg{width:20px;height:20px;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.swap[aria-pressed=true] svg{transform:rotate(180deg)}
+.stack.swapping .card-h,.stack.swapping .num-row{animation:rise .32s ease}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+
+.copy{height:56px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);
+  font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:9px;transition:transform .12s}
+.copy:active{transform:scale(.98)}
+.copy svg{width:18px;height:18px}
+.copy:disabled{opacity:.3}
+.note{font-size:13px;line-height:1.5;color:var(--muted);margin:2px 8px 0;text-align:center;text-wrap:balance}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,12px);
+  background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;
+  opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-height:700px){.rate{margin-top:14px}.ridge{height:58px}.status{margin-top:12px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="np" viewBox="0 0 32 32">
+    <circle cx="16" cy="16" r="16" fill="#fff"/>
+    <path d="M9.5 5.5 25 15.4h-9.2L25.4 26.5H9.5z" fill="#DC143C" stroke="#003893" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="16" cy="16" r="15.5" fill="none" stroke="rgba(0,0,0,.1)"/>
+  </symbol>
+  <symbol id="bd" viewBox="0 0 32 32">
+    <circle cx="16" cy="16" r="16" fill="#006A4E"/>
+    <circle cx="14.4" cy="16" r="7.2" fill="#F42A41"/>
+  </symbol>
+</svg>
+
+<header class="hero" id="hero" data-s="checking">
+  <div class="hero-in">
+    <div class="bar">
+      <div class="title">Rupee to Taka</div>
+      <button class="iconbtn glass" id="refresh" type="button" aria-label="Refresh the rate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+      </button>
+    </div>
+    <div class="status" role="status">
+      <span class="pill glass"><span class="dot" aria-hidden="true"></span><span id="statusLabel">Updating</span></span>
+      <span id="statusDetail">Getting the latest rate</span>
+    </div>
+    <div class="rate"><span class="rnum" id="rnum">0.8397</span><span class="runit" id="runit">taka for 1 rupee</span></div>
+    <div class="rsub" id="rsub">1 taka = 1.1909 rupees</div>
+  </div>
+  <svg class="ridge" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 80V44l38-14 30 9 46-28 40 25 34-11 44 20 46-30 44 22 38-12 40 15v30z" fill="#fff" fill-opacity=".14"/>
+    <path d="M0 80V57l48-15 42 12 56-24 50 21 46-13 52 18 44-15 62 13v26z" fill="#fff" fill-opacity=".24"/>
+    <path d="M0 80V69l62-11 58 8 62-13 58 11 58-9 54 10 48-6v21z" fill="var(--bg)"/>
+  </svg>
+</header>
+
+<main>
+  <div class="stack" id="stack">
+    <section class="card from">
+      <label class="card-h" for="amt">
+        <svg class="flag" aria-hidden="true"><use id="fromFlag" href="#np"/></svg>
+        <span id="fromName">Nepali rupee</span><span class="ccode" id="fromCode">NPR</span>
+      </label>
+      <div class="num-row">
+        <span class="pre" id="fromSym" aria-hidden="true">Rs</span>
+        <input id="amt" class="big" type="text" inputmode="decimal" autocomplete="off" autocorrect="off"
+          spellcheck="false" enterkeyhint="done" placeholder="0">
+      </div>
+    </section>
+
+    <button class="swap" id="swap" type="button" aria-pressed="false" aria-label="Switch to taka to rupee">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>
+    </button>
+
+    <section class="card to" aria-label="Converted amount">
+      <div class="card-h">
+        <svg class="flag" aria-hidden="true"><use id="toFlag" href="#bd"/></svg>
+        <span id="toName">Bangladeshi taka</span><span class="ccode" id="toCode">BDT</span>
+      </div>
+      <output class="num-row" id="outRow" for="amt" aria-live="polite">
+        <span class="pre" id="toSym">৳</span><span class="big" id="out">0</span>
+      </output>
+      <div id="words"></div>
+    </section>
+  </div>
+
+  <button class="copy" id="copy" type="button" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M5 15V6a3 3 0 0 1 3-3h7"/></svg>
+    <span id="copyText">Copy amount</span>
+  </button>
+  <p class="note">Mid-market rate, refreshed daily. Banks and money changers usually pay a few percent less.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const KEY_RATE = 'rt.rate', KEY_AMT = 'rt.amount', KEY_DIR = 'rt.dir';
+const STALE_MS = 3 * 864e5, RECHECK_MS = 30 * 6e4;
+
+// Used only when the app has never been online. Mid-market rate on 11 Dec 2026.
+const BUILT_IN = { rate: 0.839732, at: Date.parse('2026-12-11T00:02:31Z'), src: 'built-in' };
+
+const SOURCES = [
+  { name: 'open.er-api.com', url: 'https://open.er-api.com/v6/latest/NPR',
+    read: (d) => { if (d.result !== 'success') throw 0; return { rate: d.rates.BDT, at: d.time_last_update_unix * 1000 }; } },
+  { name: 'currency-api (jsDelivr)', url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/npr.json',
+    read: (d) => ({ rate: d.npr.bdt, at: Date.parse(d.date + 'T00:00:00Z') }) },
+  { name: 'currency-api', url: 'https://latest.currency-api.pages.dev/v1/currencies/npr.json',
+    read: (d) => ({ rate: d.npr.bdt, at: Date.parse(d.date + 'T00:00:00Z') }) },
+];
+
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+const validRate = (r) => r && typeof r.rate === 'number' && r.rate > 0.3 && r.rate < 3 && r.at > 0;
+let rate = validRate(store.get(KEY_RATE)) ? store.get(KEY_RATE) : BUILT_IN;
+let reverse = store.get(KEY_DIR) === 'bdt';
+let lastCheck = 0, busy = false, lastOut = '';
+
+const fmt = (n, dp) => n.toLocaleString('en-IN', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+const dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+function ago(t) {
+  const m = Math.round((Date.now() - t) / 6e4);
+  if (m < 1) return 'just now';
+  if (m < 60) return m + ' min ago';
+  const h = Math.round(m / 60);
+  if (h < 36) return h + (h === 1 ? ' hour ago' : ' hours ago');
+  return 'on ' + dayFmt.format(t);
+}
+
+function lakh(n, unit) {
+  if (n >= 1e7) return 'About ' + fmt(n / 1e7, 2) + ' crore ' + unit;
+  if (n >= 1e5) return 'About ' + fmt(n / 1e5, 2) + ' lakh ' + unit;
+  return '';
+}
+
+// Turn the field's text into a number. Commas are grouping (the app adds them itself);
+// a comma typed on a comma-decimal keypad is turned into "." in the input handler first.
+function parse(raw) {
+  let s = raw.replace(/[^\d.]/g, '');
+  const dot = s.indexOf('.');
+  if (dot !== -1) s = s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, '').slice(0, 2);
+  const [i = '', d] = s.split('.');
+  const int = i.replace(/^0+(?=\d)/, '').slice(0, 12);
+  return { text: int + (d !== undefined ? '.' + d : ''), int, dec: d };
+}
+
+// Shrink a big number until its row fits on one line.
+function fit(el, row) {
+  el.style.fontSize = '';
+  let size = parseFloat(getComputedStyle(el).fontSize), steps = 0;
+  const box = row || el;
+  while (box.scrollWidth > box.clientWidth + 1 && size > 18 && steps++ < 40) {
+    size -= 2;
+    el.style.fontSize = size + 'px';
+  }
+}
+const fitAll = () => { fit($('amt')); fit($('out'), $('outRow')); };
+
+function showInput(caretFromEnd) {
+  const el = $('amt');
+  const p = parse(el.value);
+  const grouped = p.int ? Number(p.int).toLocaleString('en-IN') : (p.dec !== undefined ? '0' : '');
+  const shown = grouped + (p.dec !== undefined ? '.' + p.dec : '');
+  if (el.value !== shown) {
+    el.value = shown;
+    if (caretFromEnd != null && document.activeElement === el) {
+      const pos = Math.max(0, shown.length - caretFromEnd);
+      el.setSelectionRange(pos, pos);
+    }
+  }
+  fit(el);
+  store.set(KEY_AMT, p.text);
+  return p.text === '' ? null : Number(p.text);
+}
+
+function render(animate) {
+  const amount = showInput(null);
+  const r = reverse ? 1 / rate.rate : rate.rate;
+  const out = amount == null ? 0 : amount * r;
+  const text = fmt(out, amount == null || out === 0 ? 0 : 2);
+  const o = $('out');
+  o.textContent = text;
+  fit(o, $('outRow'));
+  if (animate && text !== lastOut) { o.classList.remove('flash'); void o.offsetWidth; o.classList.add('flash'); }
+  lastOut = text;
+  $('words').textContent = lakh(out, reverse ? 'rupees' : 'taka');
+  $('copy').disabled = amount == null;
+  $('copy').dataset.value = amount == null ? '' : out.toFixed(2);
+  $('copyText').textContent = amount == null ? 'Copy amount' : 'Copy ' + text;
+  $('rnum').textContent = fmt(r, 4);
+  $('runit').textContent = reverse ? 'rupees for 1 taka' : 'taka for 1 rupee';
+  $('rsub').textContent = reverse ? `1 rupee = ${fmt(rate.rate, 4)} taka` : `1 taka = ${fmt(1 / rate.rate, 4)} rupees`;
+}
+
+function renderDirection() {
+  const np = { name: 'Nepali rupee', code: 'NPR', sym: 'Rs', flag: '#np' };
+  const bd = { name: 'Bangladeshi taka', code: 'BDT', sym: '৳', flag: '#bd' };
+  const [from, to] = reverse ? [bd, np] : [np, bd];
+  $('fromName').textContent = from.name; $('fromCode').textContent = from.code;
+  $('fromSym').textContent = from.sym; $('fromFlag').setAttribute('href', from.flag);
+  $('toName').textContent = to.name; $('toCode').textContent = to.code;
+  $('toSym').textContent = to.sym; $('toFlag').setAttribute('href', to.flag);
+  $('swap').setAttribute('aria-pressed', String(reverse));
+  $('swap').setAttribute('aria-label', reverse ? 'Switch to rupee to taka' : 'Switch to taka to rupee');
+}
+
+let shownState = 'checking';
+function setStatus(state, label, detail) {
+  shownState = state;
+  $('hero').dataset.s = state;
+  $('statusLabel').textContent = label;
+  $('statusDetail').textContent = detail;
+}
+
+function statusFromSaved(reason) {
+  const day = dayFmt.format(rate.at);
+  const offline = reason === 'offline';
+  const label = offline ? 'Offline' : 'Can’t update';
+  if (rate.src === 'built-in') return setStatus(offline ? 'offline' : 'error', label, `Built-in rate from ${day}`);
+  const stale = Date.now() - rate.at > STALE_MS;
+  setStatus(offline ? (stale ? 'stale' : 'offline') : 'error', label,
+    `Saved rate from ${day}` + (stale ? ', may be out of date' : ''));
+}
+
+function showLive() {
+  const stale = Date.now() - rate.at > STALE_MS;
+  if (stale) setStatus('stale', 'Live', `Newest rate is from ${dayFmt.format(rate.at)}`);
+  else setStatus('ok', 'Live', `Updated ${ago(rate.at)}`);
+}
+
+async function getJSON(url) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const res = await fetch(url, { cache: 'no-store', signal: ctl.signal });
+    if (!res.ok) throw new Error(res.status);
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+
+async function update() {
+  if (busy) return;
+  if (!navigator.onLine) { statusFromSaved('offline'); return; }
+  busy = true;
+  $('refresh').disabled = true;
+  setStatus('checking', 'Updating', 'Getting the latest rate');
+  let ok = false;
+  for (const s of SOURCES) {
+    try {
+      const got = { ...s.read(await getJSON(s.url)), src: s.name };
+      if (!validRate(got)) continue;
+      // Keep whichever rate is newer, so a lagging backup source never replaces a fresher saved rate.
+      if (rate.src === 'built-in' || got.at >= rate.at) { rate = got; store.set(KEY_RATE, rate); }
+      ok = true;
+      break;
+    } catch { /* try the next source */ }
+  }
+  busy = false;
+  $('refresh').disabled = false;
+  if (ok) { lastCheck = Date.now(); render(true); showLive(); }
+  else statusFromSaved(navigator.onLine ? 'error' : 'offline');
+}
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => t.classList.remove('on'), 1600);
+}
+
+async function copy() {
+  const v = $('copy').dataset.value;
+  if (!v) return;
+  try { await navigator.clipboard.writeText(v); }
+  catch {
+    const ta = Object.assign(document.createElement('textarea'), { value: v });
+    ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch {}
+    ta.remove();
+  }
+  toast('Copied ' + v);
+}
+
+// Wire up
+const amt = $('amt');
+const saved = store.get(KEY_AMT);
+amt.value = typeof saved === 'string' ? saved : '1000';
+amt.addEventListener('input', (e) => {
+  if (e.data === ',' && !amt.value.includes('.')) {
+    const at = (amt.selectionEnd ?? amt.value.length) - 1;
+    if (amt.value[at] === ',') { amt.value = amt.value.slice(0, at) + '.' + amt.value.slice(at + 1); amt.setSelectionRange(at + 1, at + 1); }
+  }
+  const fromEnd = amt.value.length - (amt.selectionEnd ?? amt.value.length);
+  showInput(fromEnd);
+  render(false);
+});
+amt.addEventListener('keydown', (e) => { if (e.key === 'Enter') amt.blur(); });
+$('swap').addEventListener('click', () => {
+  reverse = !reverse;
+  store.set(KEY_DIR, reverse ? 'bdt' : 'npr');
+  const stack = $('stack');
+  stack.classList.remove('swapping'); void stack.offsetWidth; stack.classList.add('swapping');
+  renderDirection();
+  render(false);
+});
+$('copy').addEventListener('click', copy);
+$('refresh').addEventListener('click', update);
+window.addEventListener('online', update);
+window.addEventListener('offline', () => statusFromSaved('offline'));
+window.addEventListener('resize', fitAll);
+document.fonts?.ready.then(fitAll);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Date.now() - lastCheck > 5 * 6e4) update();
+});
+const recheck = setInterval(() => { if (document.visibilityState === 'visible') update(); }, RECHECK_MS);
+const tick = setInterval(() => { if (shownState === 'ok') showLive(); }, 6e4);
+
+renderDirection();
+render(false);
+update();
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+}
+</script>
+</body>
+</html>

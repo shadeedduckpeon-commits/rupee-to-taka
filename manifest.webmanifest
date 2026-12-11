@@ -1,0 +1,15 @@
+{
+  "name": "Rupee to Taka",
+  "short_name": "Rupee→Taka",
+  "description": "Convert Nepali rupees to Bangladeshi taka at the latest rate, online or offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F2F5",
+  "theme_color": "#9E1B4C",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
