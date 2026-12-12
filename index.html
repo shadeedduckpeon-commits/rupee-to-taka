@@ -96,7 +96,8 @@ main{max-width:520px;margin:-2px auto 0;display:flex;flex-direction:column;gap:1
 #out{font-weight:400;flex:1}
 #out.flash{animation:rise .3s ease}
 #words{font-size:14px;color:rgba(255,255,255,.62);min-height:1.45em;margin-top:6px}
-.swap{position:absolute;right:20px;top:50%;transform:translateY(-50%);z-index:2;width:50px;height:50px;border-radius:50%;
+.to{position:relative}
+.swap{position:absolute;right:20px;top:-29px;z-index:2;width:50px;height:50px;border-radius:50%;
   border:5px solid var(--bg);background:var(--card);color:var(--ink);display:grid;place-items:center;
   box-shadow:0 8px 20px rgba(14,14,19,.14)}
 .swap svg{width:20px;height:20px;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
@@ -113,10 +114,39 @@ main{max-width:520px;margin:-2px auto 0;display:flex;flex-direction:column;gap:1
 .cta:active,.round:active{transform:scale(.97)}
 .cta:disabled,.round:disabled{opacity:.3}
 .note{font-size:13px;line-height:1.5;color:var(--muted);margin:2px 8px 0;text-align:center;text-wrap:balance}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,12px);
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,12px);width:max-content;max-width:calc(100vw - 32px);text-align:center;
   background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;
-  opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap}
+  opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* Calculator keys */
+.calc{display:flex;gap:8px}
+.calc button{flex:1;height:42px;border:0;border-radius:14px;background:var(--fill);color:var(--ink);display:grid;place-items:center;
+  font:400 23px/1 var(--font);touch-action:manipulation;transition:transform .1s,background .15s}
+.calc button:active{transform:scale(.94);background:light-dark(rgba(14,14,19,.13),rgba(255,255,255,.18))}
+.calc .eq{background:var(--accent);color:#fff}
+.calc .eq:active{background:var(--accent)}
+.from .calc{display:none;margin:14px 58px 0 0}
+.from.calc-on .calc{display:flex;animation:rise .2s ease}
+.calc-sum{font-size:15px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.calc-sum:empty{display:none}
+.fsum{margin-left:auto;padding-left:8px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fsum:empty{display:none}
+
+/* Totals */
+.sum{display:grid;gap:10px;margin-top:10px}
+.sum:empty{display:none}
+.sum-card{border-radius:24px;padding:16px 18px 10px;color:#fff;
+  background:radial-gradient(90% 120% at 100% 0%,rgba(242,106,46,.36),transparent 58%),
+    radial-gradient(60% 80% at 0% 100%,rgba(158,27,76,.26),transparent 60%),var(--result)}
+.sum-h{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:rgba(255,255,255,.78)}
+.sum-h .pair svg{box-shadow:0 0 0 2px var(--result)}
+.sum-n{margin-left:auto;font-size:13px;color:rgba(255,255,255,.55);white-space:nowrap}
+.sum-big{font:300 44px/1.1 var(--font);letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin-top:14px;white-space:nowrap;overflow:hidden}
+.sum-cap{font-size:13px;color:rgba(255,255,255,.55);margin-top:2px}
+.sum-rows{margin-top:12px;border-top:1px solid rgba(255,255,255,.1);padding-top:4px}
+.sum-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;padding:6px 0;color:rgba(255,255,255,.6)}
+.sum-row b{color:#fff;font-weight:500;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+
 /* Transactions */
 .tx{margin-top:22px}
 .sec-h{display:flex;align-items:baseline;gap:8px;padding:0 6px 4px}
@@ -132,11 +162,12 @@ main{max-width:520px;margin:-2px auto 0;display:flex;flex-direction:column;gap:1
 .pair{position:relative;width:40px;height:28px;flex:none}
 .pair svg{position:absolute;top:1px;width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 2px var(--card)}
 .pair svg:first-child{left:0}.pair svg:last-child{left:14px}
-.tx-main{flex:1;display:grid;gap:2px}
+.tx-main{flex:1;display:grid;gap:2px;overflow:hidden}
 .tx-amt{display:flex;flex-wrap:wrap;column-gap:6px;font-size:16px;font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.tx-amt span{white-space:nowrap}
+.tx-amt span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tx-amt .arrow{color:var(--muted);font-weight:400}
-.tx-sub{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-sub,.tx-calc{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-calc{font-variant-numeric:tabular-nums}
 .tx-time{font-size:13px;color:var(--muted);flex:none;align-self:flex-start;padding-top:2px;font-variant-numeric:tabular-nums}
 .empty{margin-top:10px;padding:26px 24px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5;
   border:1.5px dashed light-dark(rgba(14,14,19,.12),rgba(255,255,255,.12));border-radius:22px;text-wrap:balance}
@@ -236,13 +267,16 @@ html:has(.sheet[open]){overflow:hidden}
         <input id="amt" class="big" type="text" inputmode="decimal" autocomplete="off" autocorrect="off"
           spellcheck="false" enterkeyhint="done" placeholder="0">
       </div>
+      <div class="calc-sum" id="amtSum" aria-live="polite"></div>
+      <div class="calc" id="amtCalc" role="group" aria-label="Calculator">
+      <button type="button" data-op="+" aria-label="Plus">+</button><button type="button" data-op="−" aria-label="Minus">−</button><button type="button" data-op="×" aria-label="Times">×</button><button type="button" data-op="÷" aria-label="Divide">÷</button><button type="button" data-op="=" class="eq" aria-label="Equals">=</button>
+    </div>
     </section>
 
-    <button class="swap" id="swap" type="button" aria-pressed="false" aria-label="Switch to taka to rupee">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>
-    </button>
-
     <section class="card to" aria-label="Converted amount">
+      <button class="swap" id="swap" type="button" aria-pressed="false" aria-label="Switch to taka to rupee">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>
+      </button>
       <div class="card-h">
         <svg class="flag" aria-hidden="true"><use id="toFlag" href="#bd"/></svg>
         <span id="toName">Bangladeshi taka</span><span class="ccode" id="toCode">BDT</span>
@@ -270,6 +304,7 @@ html:has(.sheet[open]){overflow:hidden}
       <h2 id="txTitle">Transactions</h2><span class="count" id="txCount"></span>
       <button class="link" id="export" type="button" hidden>Export</button>
     </div>
+    <div class="sum" id="txSummary"></div>
     <div id="txList"></div>
   </section>
 </main>
@@ -285,20 +320,23 @@ html:has(.sheet[open]){overflow:hidden}
     </div>
     <div class="fgroup">
       <label class="field">
-        <span class="flabel"><svg class="flag" aria-hidden="true"><use id="fGiveFlag" href="#np"/></svg>You gave <span id="fGiveCode">NPR</span></span>
+        <span class="flabel"><svg class="flag" aria-hidden="true"><use id="fGiveFlag" href="#np"/></svg>You gave <span id="fGiveCode">NPR</span><span class="fsum" id="fGiveSum"></span></span>
         <span class="frow"><span class="pre" id="fGiveSym" aria-hidden="true">Rs</span>
           <input class="amt-in" id="fGive" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></span>
       </label>
       <label class="field">
-        <span class="flabel"><svg class="flag" aria-hidden="true"><use id="fGetFlag" href="#bd"/></svg>You received <span id="fGetCode">BDT</span></span>
+        <span class="flabel"><svg class="flag" aria-hidden="true"><use id="fGetFlag" href="#bd"/></svg>You received <span id="fGetCode">BDT</span><span class="fsum" id="fGetSum"></span></span>
         <span class="frow"><span class="pre" id="fGetSym" aria-hidden="true">৳</span>
           <input class="amt-in" id="fGet" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></span>
       </label>
     </div>
+    <div class="calc" id="fCalc" role="group" aria-label="Calculator">
+      <button type="button" data-op="+" aria-label="Plus">+</button><button type="button" data-op="−" aria-label="Minus">−</button><button type="button" data-op="×" aria-label="Times">×</button><button type="button" data-op="÷" aria-label="Divide">÷</button><button type="button" data-op="=" class="eq" aria-label="Equals">=</button>
+    </div>
     <div class="rateline"><span id="fRate"></span><button class="reset" id="fReset" type="button" hidden>Reset</button></div>
     <div class="fgroup">
       <label class="field"><span class="flabel">Note</span>
-        <input class="txt-in" id="fNote" type="text" maxlength="120" autocomplete="off" placeholder="Optional, e.g. money changer in Thamel"></label>
+        <input class="txt-in" id="fNote" type="text" maxlength="120" autocomplete="off" placeholder="Optional, e.g. Thamel changer"></label>
       <label class="field"><span class="flabel">Date and time</span>
         <input class="txt-in" id="fWhen" type="datetime-local"></label>
     </div>
@@ -377,47 +415,131 @@ function fit(el, row) {
     el.style.fontSize = size + 'px';
   }
 }
-const fitAll = () => { fit($('amt')); fit($('out'), $('outRow')); };
+const fitAll = () => { fit($('amt')); fit($('out'), $('outRow')); document.querySelectorAll('.sum-big').forEach((e) => fit(e)); };
 
-// Keep a number field grouped in lakh style (1,23,456.78) while the person types.
-function groupField(el, caretFromEnd) {
-  const p = parse(el.value);
-  const grouped = p.int ? Number(p.int).toLocaleString('en-IN') : (p.dec !== undefined ? '0' : '');
-  const shown = grouped + (p.dec !== undefined ? '.' + p.dec : '');
-  if (el.value !== shown) {
-    el.value = shown;
-    if (caretFromEnd != null && document.activeElement === el) {
-      const pos = Math.max(0, shown.length - caretFromEnd);
-      el.setSelectionRange(pos, pos);
-    }
+// ---------- Amount fields with a built-in calculator ----------
+// A field holds either a number (1,23,456.78) or a sum like "500 + 1,200 − 300 × 2".
+// Numbers are grouped lakh-style as the person types; × and ÷ are worked out before + and −.
+const OPS = { '+': '+', '-': '−', '−': '−', '–': '−', '*': '×', 'x': '×', 'X': '×', '×': '×', '/': '÷', '÷': '÷' };
+const OP_CHARS = /[+\-−–*xX×\/÷]/;
+
+function tokenize(raw) {
+  const tokens = [];
+  let cur = null;
+  for (const ch of raw) {
+    if (ch >= '0' && ch <= '9' || ch === '.') {
+      if (!cur) { cur = { raw: '' }; tokens.push(cur); }
+      cur.raw += ch;
+    } else if (OPS[ch]) {
+      cur = null;
+      if (!tokens.length) continue;                 // nothing before it: ignore
+      const last = tokens[tokens.length - 1];
+      if (last.op) last.op = OPS[ch]; else tokens.push({ op: OPS[ch] }); // two in a row: the newer one wins
+    }                                               // commas and spaces are only formatting
   }
-  return p;
+  for (const t of tokens) if (!t.op) Object.assign(t, parse(t.raw));
+  return tokens;
+}
+const groupNum = (t) => (t.int ? Number(t.int).toLocaleString('en-IN') : '0') + (t.dec !== undefined ? '.' + t.dec : '');
+const numOf = (t) => Number((t.int || '0') + (t.dec ? '.' + t.dec : ''));
+const showTokens = (tokens) => tokens.map((t) => t.op || groupNum(t)).join(' ');
+
+function evaluate(tokens) {
+  const t = tokens[tokens.length - 1]?.op ? tokens.slice(0, -1) : tokens;
+  if (!t.length) return null;
+  let total = 0, sign = 1, term = numOf(t[0]);
+  for (let i = 1; i < t.length; i += 2) {
+    const op = t[i].op, v = numOf(t[i + 1]);
+    if (op === '×') term *= v;
+    else if (op === '÷') { if (v === 0) return null; term /= v; }
+    else { total += sign * term; sign = op === '+' ? 1 : -1; term = v; }
+  }
+  return total + sign * term;
 }
 
-// Input handler for any amount field: a comma typed on a comma-decimal keypad becomes ".".
-function onAmountInput(el, e) {
-  if (e.data === ',' && !el.value.includes('.')) {
-    const at = (el.selectionEnd ?? el.value.length) - 1;
-    if (el.value[at] === ',') { el.value = el.value.slice(0, at) + '.' + el.value.slice(at + 1); el.setSelectionRange(at + 1, at + 1); }
+// What a field holds: its value, and the sum written out when it has more than one number.
+function readAmount(el) {
+  const tokens = tokenize(el.value);
+  const clean = tokens[tokens.length - 1]?.op ? tokens.slice(0, -1) : tokens;
+  return { value: evaluate(tokens), expr: clean.length > 1 ? showTokens(clean) : '' };
+}
+
+function formatField(el, caretFromEnd) {
+  const shown = showTokens(tokenize(el.value));
+  if (el.value !== shown) el.value = shown;
+  if (caretFromEnd != null && document.activeElement === el) {
+    const pos = Math.max(0, shown.length - caretFromEnd);
+    el.setSelectionRange(pos, pos);
   }
-  return groupField(el, el.value.length - (el.selectionEnd ?? el.value.length));
+  el._shown = shown;
+  if (el !== $('amt')) fit(el);
+}
+
+function onAmountInput(el, e) {
+  let v = el.value, caret = el.selectionEnd ?? v.length;
+  // A comma typed on a comma-decimal keypad is the decimal point, unless this number already has one.
+  if (e.data === ',' && v[caret - 1] === ',') {
+    const seg = v.slice(0, caret - 1).split(OP_CHARS).pop();
+    if (!seg.includes('.')) v = v.slice(0, caret - 1) + '.' + v.slice(caret);
+  }
+  // Backspace over a grouping comma or a space would be put straight back: remove the character before it too.
+  if (e.inputType === 'deleteContentBackward' && showTokens(tokenize(v)) === el._shown) {
+    let i = caret - 1;
+    while (i >= 0 && (v[i] === ',' || v[i] === ' ')) i--;
+    if (i >= 0) { v = v.slice(0, i) + v.slice(i + 1); caret = i; }
+  }
+  el.value = v;
+  formatField(el, v.length - caret);
 }
 
 function setAmountField(el, n) {
-  el.value = n == null ? '' : String(Math.round(n * 100) / 100);
-  groupField(el);
+  el.value = n == null ? '' : n.toFixed(2).replace(/\.?0+$/, '');
+  formatField(el);
+}
+function setFieldText(el, text) { el.value = text || ''; formatField(el); }
+
+const onFieldChange = new Map();
+function amountField(el, onChange) {
+  onFieldChange.set(el, onChange);
+  el.addEventListener('input', (e) => { onAmountInput(el, e); onChange(); });
 }
 
-function showInput(caretFromEnd) {
+// A calculator key: insert the operator where the caret is, or work the sum out with "=".
+function calcKey(el, op) {
+  const focused = document.activeElement === el;
+  if (!focused) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  if (op === '=') {
+    const v = readAmount(el).value;
+    if (v != null && v >= 0) setAmountField(el, v);
+    el.setSelectionRange(el.value.length, el.value.length);
+  } else {
+    const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? el.value.length;
+    const v = el.value.slice(0, s) + op + el.value.slice(e);
+    el.value = v;
+    formatField(el, v.length - (s + op.length));
+  }
+  onFieldChange.get(el)?.();
+}
+function wireCalc(bar, target) {
+  // Keep the keyboard up: the field must not lose focus when a key is pressed.
+  for (const t of ['pointerdown', 'mousedown']) bar.addEventListener(t, (e) => { if (e.target.closest('button')) e.preventDefault(); });
+  bar.addEventListener('click', (e) => { const b = e.target.closest('button[data-op]'); if (b) calcKey(target(), b.dataset.op); });
+}
+const round2 = (n) => Math.round(n * 100) / 100;
+const fmtAmt = (n) => fmt(n, Number.isInteger(round2(n)) ? 0 : 2);
+const signed = (sym, n) => (n < 0 ? '−' : '') + sym + ' ' + fmtAmt(Math.abs(n));
+
+function showInput() {
   const el = $('amt');
-  const g = groupField(el, caretFromEnd);
   fit(el);
-  store.set(KEY_AMT, g.text);
-  return g.text === '' ? null : Number(g.text);
+  store.set(KEY_AMT, el.value);
+  const a = readAmount(el);
+  $('amtSum').textContent = a.expr && a.value != null ? '= ' + signed($('fromSym').textContent, a.value) : '';
+  return a.value == null || a.value < 0 ? null : a.value;
 }
 
 function render(animate) {
-  const amount = showInput(null);
+  const amount = showInput();
   const r = reverse ? 1 / rate.rate : rate.rate;
   const out = amount == null ? 0 : amount * r;
   const text = fmt(out, amount == null || out === 0 ? 0 : 2);
@@ -533,12 +655,14 @@ async function copy() {
 // Wire up
 const amt = $('amt');
 const saved = store.get(KEY_AMT);
-amt.value = typeof saved === 'string' ? saved : '1000';
-amt.addEventListener('input', (e) => {
-  onAmountInput(amt, e);
-  fit(amt);
-  render(false);
-});
+setFieldText(amt, typeof saved === 'string' ? saved : '1000');
+amountField(amt, () => render(false));
+wireCalc($('amtCalc'), () => amt);
+// The calculator keys show while the amount is being typed.
+amt.addEventListener('focus', () => $('amt').closest('.from').classList.add('calc-on'));
+amt.addEventListener('blur', () => setTimeout(() => {
+  if (document.activeElement !== amt) amt.closest('.from').classList.remove('calc-on');
+}, 150));
 amt.addEventListener('keydown', (e) => { if (e.key === 'Enter') amt.blur(); });
 $('swap').addEventListener('click', () => {
   reverse = !reverse;
@@ -561,7 +685,6 @@ const recheck = setInterval(() => { if (document.visibilityState === 'visible') 
 const tick = setInterval(() => { if (shownState === 'ok') showLive(); }, 6e4);
 
 // ---------- Transactions: saved only on this phone ----------
-const round2 = (n) => Math.round(n * 100) / 100;
 const validTx = (t) => t && typeof t.id === 'string' && CUR[t.from] && CUR[t.to] && t.from !== t.to &&
   [t.give, t.get, t.mid, t.at].every((n) => typeof n === 'number' && isFinite(n) && n > 0);
 let txs = (Array.isArray(store.get(KEY_TX)) ? store.get(KEY_TX) : []).filter(validTx).sort((a, b) => b.at - a.at);
@@ -577,7 +700,8 @@ function dayLabel(t) {
   if (new Date(t).getFullYear() !== today.getFullYear()) opts.year = 'numeric';
   return new Intl.DateTimeFormat('en-GB', opts).format(t);
 }
-const money = (code, n) => CUR[code].sym + ' ' + fmt(n, Number.isInteger(round2(n)) ? 0 : 2);
+const money = (code, n) => CUR[code].sym + ' ' + fmtAmt(n);
+const exprOf = (t, side) => (typeof t[side + 'Expr'] === 'string' ? t[side + 'Expr'].slice(0, 300) : '');
 
 function el(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -600,7 +724,61 @@ function saveTxs() {
   return ok;
 }
 
-function renderTx() {
+// Running totals, one card per direction. A new transaction counts the total up to its new value.
+const shownTotals = {};
+function countUp(node, from, to, format) {
+  if (from == null || from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) { node.textContent = format(to); return; }
+  const t0 = performance.now(), dur = 750;
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    node.textContent = p < 1 ? format(from + (to - from) * e) : format(to);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function totals() {
+  const dirs = {};
+  for (const t of txs) {
+    const d = dirs[t.from] ||= { from: t.from, to: t.to, n: 0, give: 0, get: 0, atMid: 0 };
+    d.n++; d.give += t.give; d.get += t.get; d.atMid += t.give * t.mid;
+  }
+  return dirs;
+}
+
+function renderSummary(animate) {
+  const box = $('txSummary');
+  box.replaceChildren();
+  const dirs = totals();
+  for (const code of ['NPR', 'BDT']) {
+    const d = dirs[code];
+    if (!d) { delete shownTotals[code]; continue; }
+    const to = CUR[d.to], diff = d.get - d.atMid, pct = d.atMid ? (diff / d.atMid) * 100 : 0;
+    const big = el('div', { class: 'sum-big' });
+    const title = code === 'NPR' ? 'Rupees to taka' : 'Taka to rupees';
+    const card = el('section', { class: 'sum-card' },
+      el('div', { class: 'sum-h' },
+        el('span', { class: 'pair' }, flag(CUR[d.from].flag), flag(to.flag)), title,
+        el('span', { class: 'sum-n' }, d.n + (d.n === 1 ? ' transaction' : ' transactions'))),
+      big,
+      el('div', { class: 'sum-cap' }, 'Total received'),
+      el('div', { class: 'sum-rows' },
+        el('div', { class: 'sum-row' }, 'Total given', el('b', {}, money(d.from, d.give))),
+        el('div', { class: 'sum-row' }, 'Average rate', el('b', {}, `1 ${d.from} = ${fmt(d.get / d.give, 4)} ${d.to}`)),
+        el('div', { class: 'sum-row' }, 'vs mid-market',
+          el('b', {}, Math.abs(pct) < 0.05 ? 'About the same' : `${signed(to.sym, diff)} · ${fmt(Math.abs(pct), 1)}%`))));
+    card.setAttribute('aria-label', `${title}: ${d.n} transactions, total received ${money(d.to, d.get)}`);
+    box.append(card);
+    const final = money(d.to, d.get);
+    big.textContent = final;
+    fit(big);                       // size for the final figure, then count up to it
+    countUp(big, animate ? shownTotals[code] : null, d.get, (n) => to.sym + ' ' + fmt(n, Number.isInteger(round2(d.get)) && n === d.get ? 0 : 2));
+    shownTotals[code] = d.get;
+  }
+}
+
+function renderTx(animate) {
+  renderSummary(animate);
   const list = $('txList');
   list.replaceChildren();
   $('txCount').textContent = txs.length || '';
@@ -626,7 +804,8 @@ function renderTx() {
       el('span', { class: 'pair' }, flag(CUR[t.from].flag), flag(CUR[t.to].flag)),
       el('span', { class: 'tx-main' },
         el('span', { class: 'tx-amt' }, el('span', {}, money(t.from, t.give)), el('span', { class: 'arrow' }, '→'), el('span', {}, money(t.to, t.get))),
-        el('span', { class: 'tx-sub' }, sub)),
+        el('span', { class: 'tx-sub' }, sub),
+        calcLine(t)),
       el('span', { class: 'tx-time' }, timeFmt.format(t.at)));
     row.setAttribute('aria-label', `${money(t.from, t.give)} to ${money(t.to, t.get)}, ${dayLabel(t.at)} ${timeFmt.format(t.at)}${t.note ? ', ' + t.note : ''}. Edit`);
     row.addEventListener('click', () => openSheet(t));
@@ -634,18 +813,26 @@ function renderTx() {
   }
 }
 
+function calcLine(t) {
+  const g = exprOf(t, 'give'), r = exprOf(t, 'get');
+  if (!g && !r) return null;
+  const parts = [g && CUR[t.from].sym + ' ' + g, r && CUR[t.to].sym + ' ' + r].filter(Boolean);
+  return el('span', { class: 'tx-calc' }, (g ? '' : 'Received ') + parts.join(' → '));
+}
+
 // The record sheet
 const sheet = $('sheet');
 let draft = null; // { tx (when editing), from, to, mid, getTouched, whenShown }
 const toLocalInput = (t) => { const d = new Date(t); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
-const fieldNum = (id) => { const t = parse($(id).value).text; return t === '' ? 0 : Number(t); };
+const fieldNum = (id) => { const v = readAmount($(id)).value; return v == null ? 0 : v; };
+let calcTarget = 'fGive'; // which amount the sheet's calculator keys type into
 
 function openSheet(tx) {
-  const amount = parse($('amt').value).text;
+  const main = readAmount($('amt'));
   const from = tx ? tx.from : (reverse ? 'BDT' : 'NPR');
   const to = from === 'NPR' ? 'BDT' : 'NPR';
   const mid = tx ? tx.mid : (reverse ? 1 / rate.rate : rate.rate);
-  const give = tx ? tx.give : Number(amount);
+  const give = tx ? tx.give : round2(main.value);
   const get = tx ? tx.get : round2(give * mid);
   const at = tx ? tx.at : Date.now();
   draft = { tx, from, to, mid, getTouched: tx ? Math.abs(get - round2(give * mid)) > 0.005 : false, whenShown: toLocalInput(at), at };
@@ -659,16 +846,23 @@ function openSheet(tx) {
     $('f' + side + 'Code').textContent = code;
     $('f' + side + 'Sym').textContent = CUR[code].sym;
   }
-  setAmountField($('fGive'), give);
-  setAmountField($('fGet'), get);
+  const giveExpr = tx ? exprOf(tx, 'give') : main.expr, getExpr = tx ? exprOf(tx, 'get') : '';
+  giveExpr ? setFieldText($('fGive'), giveExpr) : setAmountField($('fGive'), give);
+  getExpr ? setFieldText($('fGet'), getExpr) : setAmountField($('fGet'), get);
+  calcTarget = 'fGive';
   $('fNote').value = tx ? tx.note || '' : '';
   $('fWhen').value = draft.whenShown;
   updateSheet();
   sheet.showModal();
+  fit($('fGive')); fit($('fGet'));
 }
 
 function updateSheet() {
   const give = fieldNum('fGive'), get = fieldNum('fGet');
+  for (const [id, code] of [['fGive', draft.from], ['fGet', draft.to]]) {
+    const a = readAmount($(id));
+    $(id + 'Sum').textContent = a.expr && a.value != null ? '= ' + signed(CUR[code].sym, a.value) : '';
+  }
   $('fSave').disabled = !(give > 0 && get > 0);
   const midText = `1 ${draft.from} = ${fmt(draft.mid, 4)} ${draft.to}`;
   const r = $('fRate');
@@ -690,16 +884,16 @@ function disarmDelete() {
 }
 
 $('record').addEventListener('click', () => openSheet(null));
-$('fGive').addEventListener('input', (e) => {
-  onAmountInput($('fGive'), e);
-  if (!draft.getTouched) setAmountField($('fGet'), fieldNum('fGive') ? round2(fieldNum('fGive') * draft.mid) : null);
+amountField($('fGive'), () => {
+  if (!draft.getTouched) setAmountField($('fGet'), fieldNum('fGive') > 0 ? round2(fieldNum('fGive') * draft.mid) : null);
   updateSheet();
 });
-$('fGet').addEventListener('input', (e) => {
-  onAmountInput($('fGet'), e);
+amountField($('fGet'), () => {
   draft.getTouched = true;
   updateSheet();
 });
+for (const id of ['fGive', 'fGet']) $(id).addEventListener('focus', () => { calcTarget = id; });
+wireCalc($('fCalc'), () => $(calcTarget));
 $('fReset').addEventListener('click', () => {
   draft.getTouched = false;
   setAmountField($('fGet'), round2(fieldNum('fGive') * draft.mid));
@@ -722,14 +916,17 @@ $('txForm').addEventListener('submit', (e) => {
     id: draft.tx ? draft.tx.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
     at, from: draft.from, to: draft.to, give, get, mid: draft.mid,
     note: $('fNote').value.trim().slice(0, 120),
+    giveExpr: readAmount($('fGive')).expr || undefined,
+    getExpr: readAmount($('fGet')).expr || undefined,
     rateSrc: draft.tx ? draft.tx.rateSrc : rate.src,
   };
   const before = txs;
   txs = [tx, ...txs.filter((t) => t.id !== tx.id)].sort((a, b) => b.at - a.at);
   if (!saveTxs()) { txs = before; toast('Couldn’t save on this phone'); return; }
   sheet.close();
-  renderTx();
-  toast(draft.tx ? 'Changes saved' : 'Transaction saved');
+  renderTx(true);
+  const total = totals()[tx.from].get;
+  toast(draft.tx ? 'Changes saved' : `Added ${money(tx.to, tx.get)} · Total ${money(tx.to, total)}`);
 });
 
 $('fDelete').addEventListener('click', () => {
@@ -744,7 +941,7 @@ $('fDelete').addEventListener('click', () => {
   txs = txs.filter((t) => t.id !== draft.tx.id);
   if (!saveTxs()) { txs = before; toast('Couldn’t delete'); return; }
   sheet.close();
-  renderTx();
+  renderTx(true);
   toast('Transaction deleted');
 });
 
@@ -753,11 +950,12 @@ async function exportCsv() {
   if (!txs.length) return;
   const pad = (n) => String(n).padStart(2, '0');
   const q = (v) => { let s = String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const rows = [['Date', 'Time', 'Gave', 'Gave currency', 'Received', 'Received currency', 'Your rate', 'Mid-market rate', 'Note']];
+  const rows = [['Date', 'Time', 'Gave', 'Gave currency', 'Received', 'Received currency', 'Your rate', 'Mid-market rate', 'Note', 'Gave (calculation)', 'Received (calculation)']];
   for (const t of txs) {
     const d = new Date(t.at);
     rows.push([`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, `${pad(d.getHours())}:${pad(d.getMinutes())}`,
-      t.give.toFixed(2), t.from, t.get.toFixed(2), t.to, (t.get / t.give).toFixed(6), t.mid.toFixed(6), t.note || '']);
+      t.give.toFixed(2), t.from, t.get.toFixed(2), t.to, (t.get / t.give).toFixed(6), t.mid.toFixed(6), t.note || '',
+      exprOf(t, 'give'), exprOf(t, 'get')]);
   }
   const today = new Date();
   const name = `rupee-taka-transactions-${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}.csv`;

@@ -1,6 +1,6 @@
 // Keeps the app itself on the phone so it opens with no internet.
 // Exchange-rate requests go straight to the network; the page saves the last rate itself.
-const CACHE = 'rupee-taka-v4';
+const CACHE = 'rupee-taka-v5';
 const SHELL = [
   './',
   'index.html',

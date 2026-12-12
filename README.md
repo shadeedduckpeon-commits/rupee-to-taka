@@ -9,6 +9,11 @@ A one-screen iPhone web app that converts Nepali rupees (NPR) to Bangladeshi tak
   received (the app shows how far your rate was from mid-market), add a note and the date. History is grouped
   by day; tap an entry to edit or delete it. *Export* saves the history as a CSV file.
   Transactions are stored only on the phone (in the browser's local storage) and never sent anywhere.
+- **Totals:** a card per direction (rupees to taka, taka to rupees) with the total received, total given,
+  average rate and how far that was from mid-market. Each saved transaction is added to it.
+- **Calculator:** any amount can be a sum such as `500 + 1,200 − 300`. Use the + − × ÷ = keys (they appear
+  while typing an amount, and are always shown when recording a transaction). × and ÷ are worked out before
+  + and −. The sum is saved with the transaction and shown in the history and the CSV export.
 
 ## Install on iPhone
 
